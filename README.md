@@ -39,6 +39,9 @@ Deeps started as a C++ plugin (v1.x). It is no longer maintained: the addon abov
 
 ## Patch Notes
 
+### v2.2.4
+- The meter (and its tray icon) hides when you log out, instead of staying on the title and character select screens, and comes back when a character logs in.
+
 ### v2.2.3
 - The Crit percentage in a bar's breakdown is now the share of hits that landed (Hit + Crit), so misses no longer make your crit rate look lower than it is. Hit, Miss, Evade and Parry are still shares of every swing.
 - The Hit % next to each player now counts evaded and parried swings as not landing, not just misses, so it no longer reads higher than your real hit rate.

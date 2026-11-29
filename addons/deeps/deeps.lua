@@ -10,7 +10,7 @@
 
 addon.name    = 'deeps';
 addon.author  = 'Relli, kjLotus';
-addon.version = '2.2.3';
+addon.version = '2.2.4';
 addon.desc    = 'Damage meters for Ashita v4.';
 addon.link    = 'https://github.com/relliko/Deeps';
 
@@ -230,7 +230,19 @@ ashita.events.register('packet_in', 'deeps_packet_in', function (e)
     end
 end);
 
+-- Whether a character is in game: no player entity at the title screen or character select (after a
+-- logout, or before logging in).
+local function logged_in()
+    return GetPlayerEntity() ~= nil and AshitaCore:GetMemoryManager():GetParty():GetMemberServerId(0) ~= 0;
+end
+
 ashita.events.register('d3d_present', 'deeps_present', function ()
+    if (not logged_in()) then
+        -- Logged out: hide the meter and its tray icon, minimized or not, until a character is back.
+        render.hide(true);
+        tray.hide('deeps');
+        return;
+    end
     if (deeps.settings.minimized) then
         render.hide(true);
         if (tray.icon('deeps', ICON)) then
