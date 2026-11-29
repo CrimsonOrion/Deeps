@@ -10,7 +10,7 @@
 
 addon.name    = 'deeps';
 addon.author  = 'Relli, kjLotus';
-addon.version = '2.2.4';
+addon.version = '2.2.5';
 addon.desc    = 'Damage meters for Ashita v4.';
 addon.link    = 'https://github.com/relliko/Deeps';
 
@@ -236,9 +236,32 @@ local function logged_in()
     return GetPlayerEntity() ~= nil and AshitaCore:GetMemoryManager():GetParty():GetMemberServerId(0) ~= 0;
 end
 
+-- Game state flags in FFXiMain.dll (the same signatures other addons use): the event system (a cutscene
+-- or NPC conversation is running) and the game interface being hidden (by the player, or by addons such
+-- as Balloon during cutscenes). 0 if the signature wasn't found.
+local pEventSystem = ashita.memory.find('FFXiMain.dll', 0, 'A0????????84C0741AA1????????85C0741166A1????????663B05????????0F94C0C3', 0, 0);
+local pInterfaceHidden = ashita.memory.find('FFXiMain.dll', 0, '8B4424046A016A0050B9????????E8????????F6D81BC040C3', 0, 0);
+
+local function in_event()
+    if (pEventSystem == 0) then
+        return false;
+    end
+    local ptr = ashita.memory.read_uint32(pEventSystem + 1);
+    return ptr ~= 0 and ashita.memory.read_uint8(ptr) == 1;
+end
+
+local function interface_hidden()
+    if (pInterfaceHidden == 0) then
+        return false;
+    end
+    local ptr = ashita.memory.read_uint32(pInterfaceHidden + 10);
+    return ptr ~= 0 and ashita.memory.read_uint8(ptr + 0xB4) == 1;
+end
+
 ashita.events.register('d3d_present', 'deeps_present', function ()
-    if (not logged_in()) then
-        -- Logged out: hide the meter and its tray icon, minimized or not, until a character is back.
+    if (not logged_in() or in_event() or interface_hidden()) then
+        -- Logged out, in a cutscene or NPC conversation, or the game UI is hidden: hide the meter and
+        -- its tray icon, minimized or not, until that's over. Damage is still counted meanwhile.
         render.hide(true);
         tray.hide('deeps');
         return;

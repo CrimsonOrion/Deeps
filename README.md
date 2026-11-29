@@ -39,6 +39,9 @@ Deeps started as a C++ plugin (v1.x). It is no longer maintained: the addon abov
 
 ## Patch Notes
 
+### v2.2.5
+- The meter (and its tray icon) hides during cutscenes and NPC conversations, and while the game UI is hidden (for example by Balloon's cinematic mode), like other addons do. Damage is still counted while it's hidden.
+
 ### v2.2.4
 - The meter (and its tray icon) hides when you log out, instead of staying on the title and character select screens, and comes back when a character logs in.
 
