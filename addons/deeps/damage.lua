@@ -118,6 +118,32 @@ local function adopt_pet(id, index)
 end
 
 --[[
+* An NPC that isn't known yet and is itself in the party or alliance (a Trust): it gets its own
+* entity, like a player. nil if it isn't a member.
+--]]
+local function party_slot(id)
+    local party = AshitaCore:GetMemoryManager():GetParty();
+    for i = 0, 17 do
+        if (party:GetMemberIsActive(i) ~= 0 and party:GetMemberServerId(i) == id) then
+            return i;
+        end
+    end
+    return nil;
+end
+
+local function in_party(id)
+    return party_slot(id) ~= nil;
+end
+
+local function adopt_trust(id, index)
+    local i = party_slot(id);
+    if (i == nil) then
+        return nil;
+    end
+    return new_entity(id, name_at(index) or AshitaCore:GetMemoryManager():GetParty():GetMemberName(i));
+end
+
+--[[
 * The source an action goes into, made on first use.
 --]]
 local function source(owner, key, make)
@@ -256,7 +282,7 @@ local function credited(id, index)
     local e = damage.entities[id];
     if (e == nil) then
         if (id >= 0x1000000) then
-            e = adopt_pet(id, index);
+            e = adopt_trust(id, index) or adopt_pet(id, index);
             if (e == nil) then
                 return nil;
             end
@@ -265,6 +291,10 @@ local function credited(id, index)
         end
     end
     if (e.ownerid == nil) then
+        -- A Trust's id can be given to another NPC after it leaves: only count it while it's in the party.
+        if (id >= 0x1000000) and not in_party(id) then
+            return nil;
+        end
         note_pet(e, index);
         return e, false;
     end
@@ -390,14 +420,20 @@ function damage.total(e, sc)
     return t;
 end
 
--- Share of swings that didn't miss, as a percentage: weapon swings, weapon skills and job
--- abilities only (not spells, pets, skillchains, additional effects, spikes or counters).
+-- Results where the swing didn't land: missed, evaded (including shadows and Third Eye) or parried.
+local NOT_LANDED = { 'Miss', 'Evade', 'Parry' };
+
+-- Share of swings that landed, as a percentage: weapon swings, weapon skills and job abilities
+-- only (not spells, pets, skillchains, additional effects, spikes or counters).
 function damage.hitrate(e)
     local count, missed = 0, 0;
     for _, src in pairs(e.sources) do
         if (src.kind == nil) then
             count = count + damage.source_count(src);
-            missed = missed + (src.damage.Miss ~= nil and src.damage.Miss.count or 0);
+            for _, label in ipairs(NOT_LANDED) do
+                local d = src.damage[label];
+                missed = missed + (d ~= nil and d.count or 0);
+            end
         end
     end
     return count == 0 and 0 or 100 * (count - missed) / count;

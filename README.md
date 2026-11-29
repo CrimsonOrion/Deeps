@@ -8,10 +8,12 @@ Special thanks to Thorny for help with refactoring and general advice and tips o
 
 Also thanks to ShiyoKozuki for helping test and helping me figure out some packet stuff.
 
-Forked from https://git.ashitaxi.com/Plugins/Deeps
+This is CrimsonOrion's fork of [relliko/Deeps](https://github.com/relliko/Deeps), with its own fixes on top (see the patch notes). Thanks to Relli for the Lua addon this builds on.
+
+relliko/Deeps was itself forked from https://git.ashitaxi.com/Plugins/Deeps
 
 ## Installation
-- Download the zip from the [latest release](https://github.com/relliko/Deeps/releases/latest) and extract it into your Ashita v4 directory (it contains `addons/deeps`; if playing on Horizon this is the `Game\` directory). Or copy the `addons/deeps` directory from this repository into the `addons` directory of your Ashita v4 install.
+- Download this repository ([Code > Download ZIP](https://github.com/CrimsonOrion/Deeps/archive/refs/heads/master.zip)) and copy its `addons/deeps` directory into the `addons` directory of your Ashita v4 install (if playing on Horizon this is under the `Game\` directory).
 - Type `/addon load deeps` in game.
 
 If you used the old Deeps plugin, `/unload deeps` and remove it from your scripts first: they share the `/dps` and `/deeps` commands.
@@ -26,18 +28,21 @@ Type `/dps` or `/deeps` to show the available commands.
 
 ## Features
 - Pet damage included in the owner's damage contribution
+- Trusts in the party or alliance get their own bars
 - Static colors for job bars
 - Damage from outside of party or alliance can be filtered out
 - Overall hit rating displayed alongside damage done
 - Spikes, counters, retaliation, skillchains and job ability damage all count
 
-## Known issues
-- The way crit percentage is displayed doesn't account for misses, so your crit rate will look lower than it actually is.
-
 ## Legacy plugin (deprecated)
 Deeps started as a C++ plugin (v1.x). It is no longer maintained: the addon above replaces it and fixes its known issues. Its source and last build are kept in [`legacy/`](legacy) for reference, and the plugin downloads stay on the [v1.06 release](https://github.com/relliko/Deeps/releases/tag/v1.06).
 
 ## Patch Notes
+
+### v2.2.3
+- The Crit percentage in a bar's breakdown is now the share of hits that landed (Hit + Crit), so misses no longer make your crit rate look lower than it is. Hit, Miss, Evade and Parry are still shares of every swing.
+- The Hit % next to each player now counts evaded and parried swings as not landing, not just misses, so it no longer reads higher than your real hit rate.
+- Trusts' damage now counts: each Trust in your party or alliance gets its own bar (in its job's color), like a player.
 
 ### v2.2.1
 - The meter can no longer get lost off the screen: if its title bar is off-screen (dragged out, or saved at a bigger resolution), it's pulled back on and the new position is saved.

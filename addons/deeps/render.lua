@@ -316,11 +316,15 @@ local function results_view()
     while (#list > 15) do
         table.remove(list);
     end
+    -- Crits can only happen on swings that land, so the Crit row is a share of landed hits (Hit + Crit);
+    -- every other row is a share of all results, misses included.
+    local landed = (src.damage.Hit ~= nil and src.damage.Hit.count or 0) + (src.damage.Crit ~= nil and src.damage.Crit.count or 0);
     for _, item in ipairs(list) do
         local d = item.d;
+        local whole = (item.name == 'Crit' and render.char ~= 'sc') and landed or count;
         item.color = color;
         item.text = (' %-5sCnt:%4d  Avg:%5d  Max:%5d (%3.1f%%)\n'):fmt(item.name, d.count, math.floor(d.total / d.count),
-            d.max, percent(d.count, count));
+            d.max, percent(d.count, whole));
     end
     show((' %s - %s\n'):fmt(who, what), list);
 end
