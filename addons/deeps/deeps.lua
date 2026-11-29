@@ -10,7 +10,7 @@
 
 addon.name    = 'deeps';
 addon.author  = 'Relli, kjLotus';
-addon.version = '2.2.5';
+addon.version = '2.2.6';
 addon.desc    = 'Damage meters for Ashita v4.';
 addon.link    = 'https://github.com/relliko/Deeps';
 
@@ -258,7 +258,29 @@ local function interface_hidden()
     return ptr ~= 0 and ashita.memory.read_uint8(ptr + 0xB4) == 1;
 end
 
+-- Clearing the damage on logout. The player entity can also be missing for a moment while zoning, so
+-- the counters are only cleared once the player has been gone, and not zoning, for LOGOUT_CLEAR_AFTER
+-- seconds in a row; then once per logout.
+local LOGOUT_CLEAR_AFTER = 3;
+local logged_out_since, cleared_this_logout = nil, false;
+
+local function clear_on_logout()
+    local gone = GetPlayerEntity() == nil and AshitaCore:GetMemoryManager():GetPlayer():GetIsZoning() == 0;
+    if (not gone) then
+        logged_out_since, cleared_this_logout = nil, false;
+        return;
+    end
+    local now = os.clock();
+    if (logged_out_since == nil) then
+        logged_out_since = now;
+    elseif (not cleared_this_logout and now - logged_out_since >= LOGOUT_CLEAR_AFTER) then
+        reset();
+        cleared_this_logout = true;
+    end
+end
+
 ashita.events.register('d3d_present', 'deeps_present', function ()
+    clear_on_logout();
     if (not logged_in() or in_event() or interface_hidden()) then
         -- Logged out, in a cutscene or NPC conversation, or the game UI is hidden: hide the meter and
         -- its tray icon, minimized or not, until that's over. Damage is still counted meanwhile.

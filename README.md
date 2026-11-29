@@ -39,6 +39,9 @@ Deeps started as a C++ plugin (v1.x). It is no longer maintained: the addon abov
 
 ## Patch Notes
 
+### v2.2.6
+- The damage counters are cleared when you log out (after a few seconds at the title or character select screen, so zoning doesn't clear them).
+
 ### v2.2.5
 - The meter (and its tray icon) hides during cutscenes and NPC conversations, and while the game UI is hidden (for example by Balloon's cinematic mode), like other addons do. Damage is still counted while it's hidden.
 
